@@ -1,4 +1,4 @@
-// Vercel cron, every 6 hours: any match invited more than 48h ago with no call
+// Vercel cron, daily: any match invited more than 48h ago with no call
 // completed is handed back to a counsellor rather than left to rot.
 import { listMatches, updateMatch, patchLead } from '../../lib/store.js';
 

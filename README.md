@@ -26,7 +26,7 @@ That gap is the avenue. This system is the machine that fills it.
 | 3 | **Broker + handoff** | WhatsApp Cloud API invite to both sides, call outcome recorded, structured "objection resolved / not" written back for the counsellor |
 | 4 | **Dashboard** | The live link. Streams the agent's tool calls as they happen, and instruments the Layer 2 experiment: treatment vs control, and the kill switch |
 
-A Vercel cron escalates any match invited over 48 hours ago with no completed call.
+A Vercel cron runs daily and escalates any match invited over 48 hours ago with no completed call.
 
 **Tools connected:** Claude · Gemini · WhatsApp Cloud API · Supabase · Vercel cron · a live scrape of NIAT's partner-university list.
 
