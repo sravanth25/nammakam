@@ -64,7 +64,9 @@ node dev.js              # http://localhost:3300
 
 ### Deploy
 
-Import the repo on Vercel, set the environment variables from `.env.example`, deploy. For Supabase persistence run `schema.sql` first; it is optional.
+Import the repo on Vercel, set the environment variables from `.env.example`, deploy.
+
+For persistence, add Supabase from Vercel's Storage tab — it injects `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for you — then run `schema.sql` in the Supabase SQL editor. Without it the app runs from an in-memory corpus and says so on screen.
 
 ### WhatsApp
 
