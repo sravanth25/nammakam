@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nammakam — parent-to-parent proof engine for NIAT</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <h1>Nammakam <span class="te">· నమ్మకం</span></h1>
+    <p class="sub">A bottom-of-funnel growth system for NIAT: it matches a hesitant parent to a parent who already paid — same language, same district, same fear, same host university — and brokers the conversation. Built for the NxtWave Jr. Growth Manager challenge, Layer 3.</p>
+    <div class="badges" id="badges"></div>
+  </div>
+  <button id="theme">Light mode</button>
+</header>
+
+<section>
+  <h2>Why this exists</h2>
+  <p class="hint">NIAT's first cohort entered in May 2024 on a four-year program, so no NIAT student has graduated and none will before 2028. NIAT awards no degree — the host partner university does, and it is usually a name the family has never heard of. Those two facts are the conversion bottleneck, and the only proof available before 2028 is another parent who already made the same bet.</p>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section>
+  <h2>1 · Matcher agent</h2>
+  <p class="hint">Pick a stalled lead and run the agent. It classifies the objection from the counsellor's notes, looks up real university facts, searches the consented advocate corpus, and writes the briefs. Every tool call appears below as it happens.</p>
+  <div class="row">
+    <select id="lead" style="max-width:520px"></select>
+    <button class="primary" id="run">Run matcher agent</button>
+    <span class="note" id="runnote"></span>
+  </div>
+  <div id="leadnotes" class="brief hide"></div>
+  <div class="trace hide" id="trace" style="margin-top:12px"></div>
+  <div id="matchout"></div>
+</section>
+
+<section>
+  <h2>2 · Harvester</h2>
+  <p class="hint">An enrolled parent sends a WhatsApp voice note in their own language. Gemini transcribes the audio natively; Claude turns the transcript into a structured, objection-indexed advocate record. Paste a transcript here to run the second half without needing a phone.</p>
+  <textarea id="transcript" placeholder="Paste a parent's transcript — Telugu, Hindi, Tamil, Kannada, Malayalam or English."></textarea>
+  <div class="row" style="margin-top:9px">
+    <button class="primary" id="harvest">Extract advocate record</button>
+    <button id="sample">Load a Telugu sample</button>
+    <span class="note" id="harvestnote"></span>
+  </div>
+  <div id="harvestout"></div>
+</section>
+
+<section>
+  <h2>3 · Broker &amp; counsellor handoff</h2>
+  <p class="hint">Proposed matches, the WhatsApp invite to both sides, and the structured outcome that goes back to the counsellor. Messages send through the WhatsApp Cloud API when it is configured; otherwise the envelope is labelled simulated and never shown as delivered.</p>
+  <div id="matches"></div>
+</section>
+
+<section>
+  <h2>Experiment instrumentation</h2>
+  <p class="hint">The Layer 2 experiment, wired up: 21 days, Telugu only, treatment against a real control arm. The kill switch is checked before the conversion metric — if parents will not take the call, the channel does not exist and conversion is irrelevant.</p>
+  <div id="meter" class="meter"></div>
+  <div style="margin-top:22px">
+    <div class="legend" id="funnellegend"></div>
+    <div class="funnel" id="funnel"></div>
+  </div>
+  <div class="row" style="margin-top:14px"><button id="tabletoggle">Show data as table</button></div>
+  <div class="scroll hide" id="funneltable"></div>
+</section>
+
+<section>
+  <h2>Real public data · <span id="unicount">0</span> NIAT partner universities</h2>
+  <p class="hint">Scraped from <code>niatindia.com/collabs</code> on 2026-12-05 — names and cities verbatim from NIAT's own site, state and regional language derived. The agent reads this instead of recalling facts, which is what lets it answer "what even is this university?" truthfully.</p>
+  <div class="scroll" id="unis"></div>
+</section>
+
+<section>
+  <h2>WhatsApp event log</h2>
+  <p class="hint">Inbound and outbound messages. Inbound arrives on the Cloud API webhook at <code>/api/whatsapp</code>.</p>
+  <div class="scroll" id="walog"></div>
+</section>
+
+<p class="note" style="margin-top:26px">
+  Advocate and lead records are <span class="synthetic">synthetic demonstration data</span> — no real NIAT parent, student or lead appears anywhere in this system. The pipeline running over them is real.
+  Components: harvester → matcher agent → broker/handoff → this dashboard. Tools connected: Claude (<code>claude-opus-5-5</code>, tool-calling agent), Gemini (native audio transcription), WhatsApp Cloud API, Supabase, Vercel cron, and the NIAT site scrape.
+</p>
+
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

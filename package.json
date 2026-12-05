@@ -1,0 +1,11 @@
+{
+  "name": "nammakam",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Parent-to-parent proof engine for NIAT (NxtWave) bottom-of-funnel conversion",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0",
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}
