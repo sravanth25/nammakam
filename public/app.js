@@ -3,6 +3,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const pct = (v) => (v === null || v === undefined ? '—' : `${(v * 100).toFixed(0)}%`);
 let STATE = null;
 const SENT = {};   // invite receipts, kept across dashboard refreshes
+// Serverless functions do not share memory, so without Supabase a match written
+// by the agent is not visible to the next request. Keep what this browser saw so
+// the brief always renders; persistence is what enables the broker actions.
+const LOCAL = [];
 
 $('#theme').onclick = () => {
   const dark = document.documentElement.dataset.theme !== 'light';
@@ -72,6 +76,7 @@ $('#run').onclick = () => {
     const ev = JSON.parse(e.data);
     if (ev.type === 'complete') {
       es.close(); $('#run').disabled = false; $('#runnote').textContent = '';
+      if (ev.result?.match) LOCAL.unshift(ev.result.match);
       renderMatchResult(ev.result); load();
       return;
     }
@@ -107,8 +112,11 @@ function renderMatchResult(result) {
 
 function renderMatches() {
   const el = $('#matches');
-  if (!STATE.matches.length) { el.innerHTML = '<p class="note">No matches yet — run the agent above.</p>'; return; }
-  el.innerHTML = STATE.matches.map((m) => {
+  const seen = new Set(STATE.matches.map((m) => String(m.id)));
+  const all = [...STATE.matches, ...LOCAL.filter((m) => !seen.has(String(m.id)))];
+  if (!all.length) { el.innerHTML = '<p class="note">No matches yet — run the agent above.</p>'; return; }
+  const ephemeral = !STATE.config.persistent;
+  el.innerHTML = (ephemeral ? '<p class="note synthetic">◆ No Supabase connected, so matches live only in this browser tab and the invite is disabled. Add SUPABASE_URL and SUPABASE_SERVICE_KEY to persist them and enable the broker.</p>' : '') + all.map((m) => {
     const a = STATE.advocates.find((x) => x.id === m.advocate_id);
     const l = STATE.leads.find((x) => x.id === m.lead_id);
     const obj = STATE.objections[m.objection];
@@ -121,9 +129,9 @@ function renderMatches() {
       ${m.brief_parent ? `<div class="brief"><div class="who">To the hesitant parent — in their language</div>${esc(m.brief_parent)}</div>` : ''}
       ${m.brief_advocate ? `<div class="brief"><div class="who">To the advocate parent</div>${esc(m.brief_advocate)}</div>` : ''}
       <div class="row" style="margin-top:10px">
-        <button data-act="invite" data-id="${esc(m.id)}" ${m.status !== 'proposed' ? 'disabled' : ''}>Send WhatsApp invite</button>
-        <button data-act="resolved" data-id="${esc(m.id)}" ${m.status !== 'invited' ? 'disabled' : ''}>Call done · objection resolved</button>
-        <button data-act="open" data-id="${esc(m.id)}" ${m.status !== 'invited' ? 'disabled' : ''}>Call done · still hesitant</button>
+        <button data-act="invite" data-id="${esc(m.id)}" ${m.status !== 'proposed' || ephemeral ? 'disabled' : ''}>Send WhatsApp invite</button>
+        <button data-act="resolved" data-id="${esc(m.id)}" ${m.status !== 'invited' || ephemeral ? 'disabled' : ''}>Call done · objection resolved</button>
+        <button data-act="open" data-id="${esc(m.id)}" ${m.status !== 'invited' || ephemeral ? 'disabled' : ''}>Call done · still hesitant</button>
       </div>
       <div class="note" id="mnote-${esc(m.id)}">${SENT[m.id] || ''}</div>
     </div>`;
