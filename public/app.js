@@ -2,6 +2,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pct = (v) => (v === null || v === undefined ? '—' : `${(v * 100).toFixed(0)}%`);
 let STATE = null;
+const SENT = {};   // invite receipts, kept across dashboard refreshes
 
 $('#theme').onclick = () => {
   const dark = document.documentElement.dataset.theme !== 'light';
@@ -124,7 +125,7 @@ function renderMatches() {
         <button data-act="resolved" data-id="${esc(m.id)}" ${m.status !== 'invited' ? 'disabled' : ''}>Call done · objection resolved</button>
         <button data-act="open" data-id="${esc(m.id)}" ${m.status !== 'invited' ? 'disabled' : ''}>Call done · still hesitant</button>
       </div>
-      <div class="note" id="mnote-${esc(m.id)}"></div>
+      <div class="note" id="mnote-${esc(m.id)}">${SENT[m.id] || ''}</div>
     </div>`;
   }).join('');
 
@@ -142,7 +143,8 @@ function renderMatches() {
       const note = $(`#mnote-${id}`);
       if (j.error) { note.innerHTML = `<span class="err">${esc(j.error)}</span>`; b.disabled = false; return; }
       if (j.sent) {
-        note.innerHTML = j.sent.map((s) => `<div>→ ${esc(s.label)}: ${s.simulated ? `<span class="synthetic">simulated (${esc(s.reason)})</span>` : s.ok ? `sent, id ${esc(s.wa_message_id)}` : `<span class="err">${esc(s.error)}</span>`}</div>`).join('');
+        SENT[id] = j.sent.map((s) => `<div>→ ${esc(s.label)}: ${s.simulated ? `<span class="synthetic">simulated (${esc(s.reason)})</span>` : s.ok ? `sent, id ${esc(s.wa_message_id)}` : `<span class="err">${esc(s.error)}</span>`}</div>`).join('');
+        note.innerHTML = SENT[id];
       }
       setTimeout(load, 600);
     };

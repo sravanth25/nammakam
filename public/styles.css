@@ -34,7 +34,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--plane); color: var(--text-primary);
-  font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif;
+  font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", sans-serif;
 }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px; }
 header.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
@@ -114,3 +114,6 @@ textarea { min-height: 110px; resize: vertical; }
 
 /* colored mark beside a label; the number itself stays in the text ink */
 .swatch { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 6px; vertical-align: baseline; }
+
+/* Indic scripts need their own line-height and a font that actually shapes them */
+.brief { font-family: "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", ui-sans-serif, system-ui, sans-serif; line-height: 1.85; }
